@@ -1,1 +1,1256 @@
 
+<!DOCTYPE html>
+<html lang="es"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+function postOpenLink(rawUrl){
+  if(typeof rawUrl!=='string'||!rawUrl)return false;
+  try{
+    var u=new URL(rawUrl,document.baseURI);
+    if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
+    window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
+    return true;
+  }catch(e){return false;}
+}
+var nativeOpen=window.open;
+window.open=function(url){
+  if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
+  return nativeOpen.apply(window,arguments);
+};
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null){
+    if(postOpenLink(a.href))event.preventDefault();
+    return;
+  }
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f5132">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Fotos 2027">
+  <title>Fotos App 2027</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+
+  <script src="https://accounts.google.com/gsi/client" async="" defer=""></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .tap-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-4{left:1rem}.right-4{right:1rem}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2{height:0.5rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-9{height:2.25rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-2{width:0.5rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[460px\]{max-width:460px}.max-w-\[480px\]{max-width:480px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.bg-\[\#0f5132\]{--tw-bg-opacity:1;background-color:rgb(15 81 50 / var(--tw-bg-opacity, 1))}.bg-\[\#146c43\]{--tw-bg-opacity:1;background-color:rgb(20 108 67 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-black\/90{background-color:rgb(0 0 0 / 0.9)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-2{padding-bottom:0.5rem}.pb-24{padding-bottom:6rem}.pt-1{padding-top:0.25rem}.text-center{text-align:center}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#0f5132\]{--tw-text-opacity:1;color:rgb(15 81 50 / var(--tw-text-opacity, 1))}.text-\[\#146c43\]{--tw-text-opacity:1;color:rgb(20 108 67 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-80{opacity:0.8}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:bg-\[\#0f5132\]:hover{--tw-bg-opacity:1;background-color:rgb(15 81 50 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-\[\#146c43\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(20 108 67 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:items-center{align-items:center}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}</style><style id="googleidentityservice_button_styles">.qJTHM{-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;color:#202124;direction:ltr;-webkit-touch-callout:none;font-family:Roboto-Regular,arial,sans-serif;-webkit-font-smoothing:antialiased;font-weight:400;margin:0;overflow:hidden;-webkit-text-size-adjust:100%}.ynRLnc{left:-9999px;position:absolute;top:-9999px}.L6cTce{display:none}.bltWBb{overflow-wrap:break-word;word-break:break-word}.hSRGPd{color:#1a73e8;cursor:pointer;font-weight:500;text-decoration:none}.Bz112c-W3lGp{height:16px;width:16px}.Bz112c-E3DyYd{height:20px;width:20px}.Bz112c-r9oPif{height:24px;width:24px}.Bz112c-u2z5K{height:36px;width:36px}.Bz112c-uaxL4e{border-radius:10px}.LgbsSe-Bz112c{display:block}.S9gUrf-YoZ4jf{border:none;margin:0;padding:0}.S9gUrf-YoZ4jf *{border:none;margin:0;padding:0}.fFW7wc-ibnC6b>.aZ2wEe>div{border-color:#4285f4}.P1ekSe-ZMv3u{transition:height .2s linear}.P1ekSe-ZMv3u>div:first-child{background-color:#1a73e8!important;transition:width .3s linear}.P1ekSe-ZMv3u>div:nth-child(2){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.P1ekSe-ZMv3u>div:nth-child(3){background-image:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.7)),linear-gradient(90deg,#1a73e8,#1a73e8)!important}.haAclf{display:inline-block}.nsm7Bb-HzV7m-LgbsSe{border-radius:4px;box-sizing:border-box;transition:background-color .218s,border-color .218s;-moz-user-select:none;-webkit-user-select:none;-ms-user-select:none;-webkit-appearance:none;background-color:#fff;background-image:none;border:1px solid #dadce0;color:#3c4043;cursor:pointer;font-family:Google Sans,arial,sans-serif;font-size:.875rem;height:40px;letter-spacing:.25px;outline:none;overflow:hidden;padding:0 12px;position:relative;text-align:center;vertical-align:middle;white-space:nowrap;width:auto}.nsm7Bb-HzV7m-LgbsSe.TzA9Ye-LgbsSe{font-size:14px}@media screen and (-ms-high-contrast:active){.nsm7Bb-HzV7m-LgbsSe{border:2px solid windowText;color:windowText}}@media screen and (preferes-contrast:more){.nsm7Bb-HzV7m-LgbsSe{color:#000}}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe{font-size:.875rem;height:32px;letter-spacing:.25px;padding:0 10px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.TzA9Ye-LgbsSe{font-size:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe{font-size:.6875rem;height:20px;letter-spacing:.3px;padding:0 8px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.TzA9Ye-LgbsSe{font-size:11px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe{padding:0;width:40px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe{width:32px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe{width:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK{border-radius:20px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.pSzOP-SxQuSe{border-radius:16px}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK.purZT-SxQuSe{border-radius:10px}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc{border:1px solid #8e918f;background-color:#131314;color:#e3e3e3}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc{border:none;color:#fff}.nsm7Bb-HzV7m-LgbsSe.MFS4be-v3pZbf-Ia7Qfc{background-color:#1a73e8}.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{background-color:#202124;color:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.MFS4be-JaPV2b-Ia7Qfc{color:#fff}}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:18px;margin-right:8px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:14px;min-width:14px;width:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{height:10px;min-width:10px;width:10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin-left:8px;margin-right:-4px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:10px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:8px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c{padding:4px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:3px;border-bottom-left-radius:3px;display:flex;justify-content:center;align-items:center;background-color:#fff;height:36px;margin-left:-10px;margin-right:12px;min-width:36px;width:36px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c,.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf .nsm7Bb-HzV7m-LgbsSe-Bz112c{margin:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:28px;margin-left:-8px;margin-right:10px;min-width:28px;width:28px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{height:16px;margin-left:-6px;margin-right:8px;min-width:16px;width:16px}.nsm7Bb-HzV7m-LgbsSe.Bz112c-LgbsSe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:3px;margin-left:2px;margin-right:0;padding:0}.nsm7Bb-HzV7m-LgbsSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.nsm7Bb-HzV7m-LgbsSe.pSzOP-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:14px}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:8px}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-bN97Pc-sM5MNb{display:flex;align-items:center;flex-direction:row;justify-content:space-between;flex-wrap:nowrap;height:100%;position:relative;width:100%}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX{justify-content:center}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:1;font-family:Google Sans,arial,sans-serif;font-weight:500;overflow:hidden;text-overflow:ellipsis;vertical-align:top}.nsm7Bb-HzV7m-LgbsSe.purZT-SxQuSe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-weight:300}.nsm7Bb-HzV7m-LgbsSe .oXtfBe-l4eHX .nsm7Bb-HzV7m-LgbsSe-BPrWId{flex-grow:0}.nsm7Bb-HzV7m-LgbsSe .nsm7Bb-HzV7m-LgbsSe-MJoBVe{transition:background-color .218s;bottom:0;left:0;position:absolute;right:0;top:0}.nsm7Bb-HzV7m-LgbsSe:focus,.nsm7Bb-HzV7m-LgbsSe:hover{box-shadow:none;border-color:rgb(210,227,252);outline:none}.nsm7Bb-HzV7m-LgbsSe:focus-within{outline:2px solid #00639b;border-color:transparent}.nsm7Bb-HzV7m-LgbsSe:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.08)}.nsm7Bb-HzV7m-LgbsSe:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(66,133,244,.1)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.08)}.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.i5vt6e-to915-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.12)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:hover .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.24)}.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:active .nsm7Bb-HzV7m-LgbsSe-MJoBVe,.nsm7Bb-HzV7m-LgbsSe.MFS4be-Ia7Qfc:focus .nsm7Bb-HzV7m-LgbsSe-MJoBVe{background:rgba(255,255,255,.32)}.nsm7Bb-HzV7m-LgbsSe .n1UuX-DkfjY{border-radius:50%;display:flex;height:20px;margin-left:-4px;margin-right:8px;min-width:20px;width:20px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId{font-family:Roboto;font-size:12px;text-align:left}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .fmcmS,.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .ssJRIf{overflow:hidden;text-overflow:ellipsis}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{display:flex;align-items:center;color:#5f6368;fill:#5f6368;font-size:11px;font-weight:400}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.i5vt6e-to915-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#c4c7c5;fill:#c4c7c5}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#e8eaed;fill:#e8eaed}@media screen and (prefers-contrast:more){.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff,.nsm7Bb-HzV7m-LgbsSe.jVeSEe.MFS4be-Ia7Qfc .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff{color:#000;fill:#000}}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-BPrWId .K4efff .Bz112c{height:18px;margin:-3px -3px -3px 2px;min-width:18px;width:18px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-top-left-radius:0;border-bottom-left-radius:0;border-top-right-radius:3px;border-bottom-right-radius:3px;margin-left:12px;margin-right:-10px}.nsm7Bb-HzV7m-LgbsSe.jVeSEe.JGcpL-RbRzK .nsm7Bb-HzV7m-LgbsSe-Bz112c-haAclf{border-radius:18px}.L5Fo6c-sM5MNb{border:0;display:block;left:0;position:relative;top:0}.L5Fo6c-bF1uUb{border-radius:4px;bottom:0;cursor:pointer;left:0;position:absolute;right:0;top:0}.L5Fo6c-bF1uUb:focus{border:none;outline:none}sentinel{}</style><link rel="manifest" href="blob:https://2k9esce6j31tgg1n5w77213x53ffuzqk69aduk8c6ruw0g2tk5-h1033611866.scf.usercontent.goog/896e872c-ae19-4fdd-af83-64dbf20acc67"><link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%0A%20%20%20%20%20%20%20%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f5132%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Cpath%20d%3D%22M112%20184a36%2036%200%200%201%2036-36h26l22-32a28%2028%200%200%201%2023-12h74a28%2028%200%200%201%2023%2012l22%2032h26a36%2036%200%200%201%2036%2036v164a36%2036%200%200%201-36%2036H148a36%2036%200%200%201-36-36V184z%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2228%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22264%22%20r%3D%2258%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2228%22%2F%3E%0A%20%20%20%20%20%20%3C%2Fsvg%3E"></head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- Encabezado superior fijo -->
+  <header class="sticky top-0 z-30 bg-[#0f5132] text-white shadow-md">
+    <div class="max-w-[480px] mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#146c43] border border-emerald-400/30 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+            <circle cx="12" cy="13" r="3.5"></circle>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-bold leading-tight truncate">Fotos App 2027</h1>
+          <p id="header-status-text" class="text-xs text-emerald-100 truncate">Sin conectar todavía</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="network-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/30">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="network-label">Con señal</span>
+        </span>
+        <button id="btn-open-settings" type="button" aria-label="Configuración" class="p-2.5 rounded-xl bg-[#146c43] hover:bg-emerald-700 text-white tap-btn">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="pending-banner" class="hidden bg-amber-400 text-slate-950 px-4 py-2.5 border-t border-amber-300">
+      <div class="max-w-[480px] mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span id="pending-banner-text">1 archivo pendiente de subir</span>
+        </div>
+        <button id="btn-sync-now" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold shadow tap-btn shrink-0">
+          Subir ahora
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal -->
+  <main class="flex-1 max-w-[480px] w-full mx-auto px-4 py-5 pb-24">
+
+    <div id="toast-box" class="hidden fixed bottom-5 left-4 right-4 z-50 max-w-[460px] mx-auto rounded-2xl p-4 shadow-xl border text-sm font-semibold flex items-center justify-between gap-3">
+      <span id="toast-message">Mensaje</span>
+      <button id="toast-close" type="button" class="text-xs underline opacity-80 px-2 py-1 shrink-0">Cerrar</button>
+    </div>
+
+    <!-- Vista de configuración inicial -->
+    <section id="view-setup" class="space-y-5">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#0f5132] flex items-center justify-center shrink-0">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path>
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Tu nube privada 2027</h2>
+            <p class="text-sm text-slate-600 leading-relaxed mt-0.5">
+              Todo va únicamente adentro de <strong class="text-[#0f5132]">fotos realizadas con la app 2027</strong> en <span class="font-semibold">omarmoriondo.029@gmail.com</span>, sin tocar tus carpetas viejas.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Opción 1 · Probar ya</span>
+            <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">Sin claves</span>
+          </div>
+          <p class="text-sm text-emerald-950">
+            Entrá directo con las carpetas <strong>Viajes</strong>, <strong>Familiares</strong> y <strong>Flores</strong> listas para sacar fotos y grabar videos.
+          </p>
+          <button id="btn-start-local-mode" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-[#146c43] hover:bg-[#0f5132] text-white font-bold text-base shadow-sm tap-btn flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Entrar en Modo Prueba Local
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Opción 2 · Conectar Drive</span>
+            <span class="text-xs font-bold text-emerald-900 bg-emerald-100 px-2.5 py-0.5 rounded-full">Carpeta aislada</span>
+          </div>
+
+          <div>
+            <label for="input-client-id" class="block text-sm font-bold text-slate-800 mb-1">
+              Clave de acceso de Google (Client ID)
+            </label>
+            <input id="input-client-id" type="text" placeholder="Pegá acá el código que termina en .googleusercontent.com" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#146c43]">
+          </div>
+
+          <button id="btn-connect-google" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-sm tap-btn flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+            </svg>
+            Conectar con Google Drive
+          </button>
+
+          <details class="pt-1">
+            <summary class="text-sm font-bold text-[#0f5132] cursor-pointer py-1">
+              ¿Cómo consigo esa clave gratis para mi cuenta? (Ver pasos simples)
+            </summary>
+            <ol class="mt-2 space-y-2 text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200 list-decimal list-inside leading-relaxed">
+              <li>Abrí <strong>console.cloud.google.com</strong> con tu cuenta <strong>omarmoriondo.029@gmail.com</strong> y creá un proyecto llamado <em>Fotos 2027</em>.</li>
+              <li>Entrá a <strong>Biblioteca</strong>, buscá <strong>Google Drive API</strong> y tocá <strong>Habilitar</strong>.</li>
+              <li>Entrá a <strong>Pantalla de consentimiento</strong>, elegí <em>Externo</em>, poné <em>Fotos App 2027</em> y agregá <strong>omarmoriondo.029@gmail.com</strong> como usuario de prueba.</li>
+              <li>Entrá a <strong>Credenciales &gt; Crear credenciales &gt; ID de cliente</strong>, elegí <em>Aplicación web</em> y copiá el código que termina en <strong>.apps.googleusercontent.com</strong>.</li>
+              <li>Pegalo en el casillero de arriba y tocá <strong>Conectar con Google Drive</strong>.</li>
+            </ol>
+          </details>
+        </div>
+
+        <button id="btn-show-pwa-guide" type="button" class="w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm tap-btn flex items-center justify-center gap-2 border border-slate-300">
+          <svg class="w-5 h-5 text-[#0f5132]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+          </svg>
+          Cómo poner el ícono en la pantalla del celular
+        </button>
+
+        <button id="btn-copy-full-html" type="button" class="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-[#0f5132] font-bold text-sm tap-btn flex items-center justify-center gap-2 border border-emerald-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+          </svg>
+          Copiar código limpio de esta app
+        </button>
+      </div>
+    </section>
+
+    <!-- Vista de carpetas -->
+    <section id="view-folders" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <span id="mode-pill" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 mb-1">
+            Modo Prueba Local
+          </span>
+          <h2 class="text-base font-extrabold text-slate-900 truncate">
+            fotos realizadas con la app 2027
+          </h2>
+          <p class="text-xs text-slate-500 truncate">Tocá una carpeta para abrir la cámara</p>
+        </div>
+        <button id="btn-new-folder-modal" type="button" class="px-4 py-3 rounded-2xl bg-[#146c43] hover:bg-[#0f5132] text-white font-bold text-sm shadow-sm tap-btn shrink-0 flex items-center gap-1.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Nueva carpeta
+        </button>
+      </div>
+
+      <div id="folders-grid" class="grid grid-cols-1 gap-3"></div>
+    </section>
+
+    <!-- Vista interior de carpeta -->
+    <section id="view-folder-detail" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-back-folders" type="button" class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm shadow-sm tap-btn flex items-center gap-1.5">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Carpetas
+        </button>
+        <span class="text-xs font-semibold text-slate-500 truncate">
+          fotos realizadas con la app 2027
+        </span>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wider text-[#146c43]">Carpeta activa</p>
+            <h2 id="active-folder-title" class="text-xl font-extrabold text-slate-900 truncate">Flores</h2>
+          </div>
+        </div>
+
+        <!-- Botones directos que abren la cámara nativa del celular sin intermediarios -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <label for="input-native-camera-photo" class="cursor-pointer tap-btn flex flex-col items-center justify-center gap-2.5 p-5 rounded-3xl bg-[#146c43] hover:bg-[#0f5132] text-white shadow-md">
+            <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center">
+              <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                <circle cx="12" cy="13" r="3.5"></circle>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold tracking-tight">Sacar Foto</span>
+          </label>
+
+          <label for="input-native-camera-video" class="cursor-pointer tap-btn flex flex-col items-center justify-center gap-2.5 p-5 rounded-3xl bg-rose-600 hover:bg-rose-700 text-white shadow-md">
+            <div class="w-14 h-14 rounded-2xl bg-white/15 flex items-center justify-center">
+              <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <span class="text-base font-extrabold tracking-tight">Grabar Video</span>
+          </label>
+        </div>
+
+        <input id="input-native-camera-photo" class="sr-only" type="file" accept="image/*" capture="environment">
+        <input id="input-native-camera-video" class="sr-only" type="file" accept="video/*" capture="environment">
+        <input id="input-gallery-pick" class="sr-only" type="file" accept="image/*,video/*" multiple="">
+
+        <label for="input-gallery-pick" class="cursor-pointer w-full py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm tap-btn flex items-center justify-center gap-2 border border-slate-200">
+          <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+          Elegir de la galería del celular
+        </label>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-600">
+          Capturas en esta carpeta (<span id="folder-items-count">0</span>)
+        </h3>
+        <div id="media-list" class="grid grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal nueva carpeta -->
+  <div id="modal-new-folder" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Nueva carpeta en 2027</h3>
+        <button id="btn-close-folder-modal" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Se creará adentro de <strong>fotos realizadas con la app 2027</strong>.
+      </p>
+      <input id="input-new-folder-name" type="text" placeholder="Ej: Viaje Córdoba, Quinta, Cumpleaños..." class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 text-base font-medium focus:outline-none focus:ring-2 focus:ring-[#146c43]">
+      <div class="flex gap-2.5 pt-1">
+        <button id="btn-cancel-folder-modal" type="button" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm tap-btn">
+          Cancelar
+        </button>
+        <button id="btn-confirm-create-folder" type="button" class="flex-1 py-3 rounded-2xl bg-[#146c43] text-white font-bold text-sm shadow tap-btn">
+          Crear carpeta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal vista previa -->
+  <div id="modal-media-preview" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col justify-between p-4">
+    <div class="max-w-[480px] w-full mx-auto flex items-center justify-between text-white">
+      <button id="btn-close-preview" type="button" class="px-3.5 py-2 rounded-xl bg-white/15 text-sm font-bold tap-btn">
+        Volver
+      </button>
+      <button id="btn-delete-preview-item" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold tap-btn">
+        Borrar
+      </button>
+    </div>
+    <div id="preview-media-container" class="flex-1 flex items-center justify-center my-4 overflow-hidden"></div>
+    <div class="max-w-[480px] w-full mx-auto text-center text-white space-y-1 pb-2">
+      <p id="preview-file-name" class="text-xs font-bold truncate"></p>
+      <p id="preview-file-status" class="text-xs text-emerald-300"></p>
+    </div>
+  </div>
+
+  <!-- Modal guía ícono -->
+  <div id="modal-pwa-guide" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[460px] rounded-3xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Poner ícono en el celular</h3>
+        <button id="btn-close-pwa-modal" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-extrabold text-slate-900 mb-1">En Android (Chrome):</p>
+          <p>1. Tocá los <strong>tres puntitos (⋮)</strong> arriba a la derecha.<br>2. Elegí <strong>"Agregar a la pantalla principal"</strong> o <strong>"Instalar aplicación"</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="font-extrabold text-slate-900 mb-1">En iPhone (Safari):</p>
+          <p>1. Tocá el botón <strong>Compartir</strong> abajo.<br>2. Elegí <strong>"Agregar a inicio"</strong>.</p>
+        </div>
+      </div>
+      <button id="btn-ok-pwa-modal" type="button" class="w-full py-3 rounded-2xl bg-[#146c43] text-white font-bold text-sm tap-btn">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const ROOT_FOLDER_NAME = 'fotos realizadas con la app 2027';
+    const USER_EMAIL_HINT = 'omarmoriondo.029@gmail.com';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const DB_NAME = 'FotosApp2027_DB_v2';
+    const DB_VERSION = 1;
+
+    const state = {
+      mode: 'unconfigured',
+      clientId: localStorage.getItem('fa2027_client_id') || '',
+      accessToken: null,
+      tokenClient: null,
+      rootFolderId: localStorage.getItem('fa2027_root_folder_id') || null,
+      folders: [],
+      activeFolder: null,
+      isSyncing: false,
+      db: null,
+      previewItemId: null
+    };
+
+    function injectDynamicPWAManifest() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#0f5132"/>
+        <path d="M112 184a36 36 0 0 1 36-36h26l22-32a28 28 0 0 1 23-12h74a28 28 0 0 1 23 12l22 32h26a36 36 0 0 1 36 36v164a36 36 0 0 1-36 36H148a36 36 0 0 1-36-36V184z" fill="none" stroke="#ffffff" stroke-width="28" stroke-linejoin="round"/>
+        <circle cx="256" cy="264" r="58" fill="none" stroke="#ffffff" stroke-width="28"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: 'Fotos App 2027',
+        short_name: 'Fotos 2027',
+        description: 'Agendá fotos y videos directo en fotos realizadas con la app 2027',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#f1f5f9',
+        theme_color: '#0f5132',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+    }
+
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains('folders')) {
+            db.createObjectStore('folders', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('media')) {
+            const mediaStore = db.createObjectStore('media', { keyPath: 'id' });
+            mediaStore.createIndex('folderId', 'folderId', { unique: false });
+            mediaStore.createIndex('status', 'status', { unique: false });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          state.db = event.target.result;
+          resolve(state.db);
+        };
+
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, item) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(item);
+        req.onsuccess = () => resolve(item);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbDelete(storeName, id) {
+      return new Promise((resolve, reject) => {
+        const tx = state.db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+
+      box.className = 'fixed bottom-5 left-4 right-4 z-50 max-w-[460px] mx-auto rounded-2xl p-4 shadow-xl border text-sm font-semibold flex items-center justify-between gap-3';
+      if (type === 'success') {
+        box.classList.add('bg-[#0f5132]', 'text-white', 'border-emerald-700');
+      } else if (type === 'warning') {
+        box.classList.add('bg-amber-400', 'text-slate-950', 'border-amber-300');
+      } else if (type === 'error') {
+        box.classList.add('bg-rose-700', 'text-white', 'border-rose-500');
+      } else {
+        box.classList.add('bg-slate-900', 'text-white', 'border-slate-700');
+      }
+
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 4200);
+    }
+
+    function updateNetworkBadge() {
+      const online = navigator.onLine;
+      const badge = document.getElementById('network-badge');
+      const dot = document.getElementById('network-dot');
+      const label = document.getElementById('network-label');
+
+      if (online) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-100 border border-emerald-400/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Con señal';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/30 text-amber-100 border border-amber-400/50';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Sin señal';
+      }
+    }
+
+    function formatTimestampForFilename(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}_${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
+    }
+
+    // Guarda como ArrayBuffer puro en IndexedDB para compatibilidad 100% estable en Android Chrome
+    function fileToArrayBuffer(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function recordToBlob(item) {
+      if (item.buffer) {
+        return new Blob([item.buffer], { type: item.mimeType || 'image/jpeg' });
+      }
+      return item.blob;
+    }
+
+    async function saveCapturedFile(file) {
+      let folder = state.activeFolder;
+      if (!folder) {
+        const savedFolderId = sessionStorage.getItem('fa2027_active_folder_id');
+        if (savedFolderId) {
+          const allFolders = await dbGetAll('folders');
+          folder = allFolders.find(f => f.id === savedFolderId) || allFolders[0];
+          state.activeFolder = folder;
+        }
+      }
+      if (!folder) return;
+
+      const isVideo = (file.type && file.type.startsWith('video/')) || /\.(mp4|webm|mov|3gp)$/i.test(file.name || '');
+      const mimeType = file.type || (isVideo ? 'video/mp4' : 'image/jpeg');
+      const ext = (file.name && file.name.includes('.'))
+        ? file.name.split('.').pop().toLowerCase()
+        : (isVideo ? 'mp4' : 'jpg');
+
+      const sanitizedFolder = folder.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, '_');
+      const now = new Date();
+      const fileName = `${sanitizedFolder}_${formatTimestampForFilename(now)}.${ext}`;
+
+      showToast('Guardando captura...', 'info');
+      const buffer = await fileToArrayBuffer(file);
+
+      const mediaRecord = {
+        id: 'med_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        folderId: folder.id,
+        folderName: folder.name,
+        fileName,
+        mimeType,
+        isVideo,
+        buffer,
+        createdAt: now.toISOString(),
+        status: state.mode === 'drive' ? 'pending' : 'local_saved',
+        driveFileId: null
+      };
+
+      await dbPut('media', mediaRecord);
+      await renderFolderMediaList();
+      await updatePendingBanner();
+
+      if (state.mode === 'drive') {
+        if (navigator.onLine && state.accessToken) {
+          showToast('Subiendo a tu carpeta en Drive...', 'info');
+          await syncPendingMedia();
+        } else {
+          showToast('Sin señal: guardado en tu celular. Se subirá solo cuando vuelva internet.', 'warning');
+        }
+      } else {
+        showToast(isVideo ? '¡Video guardado en ' + folder.name + '!' : '¡Foto guardada en ' + folder.name + '!', 'success');
+      }
+    }
+
+    async function handleIncomingFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      for (const file of Array.from(fileList)) {
+        await saveCapturedFile(file);
+      }
+    }
+
+    function connectGoogleDrive() {
+      const clientIdInput = document.getElementById('input-client-id').value.trim();
+      if (!clientIdInput) {
+        showToast('Pegá primero tu código Client ID o entrá en Modo Prueba Local.', 'warning');
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Todavía está cargando Google. Verificá tu internet e intentá de nuevo.', 'error');
+        return;
+      }
+
+      state.clientId = clientIdInput;
+      localStorage.setItem('fa2027_client_id', clientIdInput);
+
+      try {
+        state.tokenClient = google.accounts.oauth2.initTokenClient({
+          client_id: state.clientId,
+          scope: DRIVE_SCOPE,
+          hint: USER_EMAIL_HINT,
+          callback: async (tokenResponse) => {
+            if (tokenResponse.error) {
+              showToast('No se pudo autorizar con Google: ' + tokenResponse.error, 'error');
+              return;
+            }
+            state.accessToken = tokenResponse.access_token;
+            state.mode = 'drive';
+            localStorage.setItem('fa2027_mode', 'drive');
+            showToast('Conectado a Google Drive correctamente', 'success');
+            await setupDriveRootAndFolders();
+          }
+        });
+
+        state.tokenClient.requestAccessToken({ prompt: '' });
+      } catch (err) {
+        showToast('Error al iniciar conexión con Google.', 'error');
+      }
+    }
+
+    async function driveFetch(url, options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${state.accessToken}`);
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Drive API (${res.status}): ${text}`);
+      }
+      return res.json();
+    }
+
+    async function ensureDriveRootFolder() {
+      const query = encodeURIComponent(`name='${ROOT_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`);
+
+      if (searchRes.files && searchRes.files.length > 0) {
+        state.rootFolderId = searchRes.files[0].id;
+      } else {
+        const created = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: ROOT_FOLDER_NAME,
+            mimeType: 'application/vnd.google-apps.folder'
+          })
+        });
+        state.rootFolderId = created.id;
+      }
+      localStorage.setItem('fa2027_root_folder_id', state.rootFolderId);
+      return state.rootFolderId;
+    }
+
+    async function ensureDriveSubfolder(folderName) {
+      if (!state.rootFolderId) await ensureDriveRootFolder();
+      const safeName = folderName.replace(/'/g, "\\'");
+      const query = encodeURIComponent(`name='${safeName}' and '${state.rootFolderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+      const searchRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`);
+
+      if (searchRes.files && searchRes.files.length > 0) {
+        return searchRes.files[0].id;
+      }
+
+      const created = await driveFetch('https://www.googleapis.com/drive/v3/files', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: folderName,
+          mimeType: 'application/vnd.google-apps.folder',
+          parents: [state.rootFolderId]
+        })
+      });
+      return created.id;
+    }
+
+    async function setupDriveRootAndFolders() {
+      try {
+        document.getElementById('header-status-text').textContent = 'Preparando carpeta 2027 en Drive...';
+        await ensureDriveRootFolder();
+
+        const query = encodeURIComponent(`'${state.rootFolderId}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+        const listRes = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)&orderBy=name`);
+
+        const localFolders = await dbGetAll('folders');
+        const driveFiles = listRes.files || [];
+
+        for (const df of driveFiles) {
+          const existing = localFolders.find(lf => lf.name.toLowerCase() === df.name.toLowerCase());
+          if (existing) {
+            existing.driveId = df.id;
+            await dbPut('folders', existing);
+          } else {
+            await dbPut('folders', {
+              id: 'fld_' + df.id,
+              name: df.name,
+              driveId: df.id
+            });
+          }
+        }
+
+        const updatedFolders = await dbGetAll('folders');
+        if (updatedFolders.length === 0) {
+          for (const defaultName of ['Viajes', 'Familiares', 'Flores']) {
+            const dId = await ensureDriveSubfolder(defaultName);
+            await dbPut('folders', {
+              id: 'fld_' + dId,
+              name: defaultName,
+              driveId: dId
+            });
+          }
+        }
+
+        await loadFoldersAndOpenHome();
+        await syncPendingMedia();
+      } catch (err) {
+        showToast('Error al preparar la carpeta en Drive. Revisá tu conexión.', 'error');
+      }
+    }
+
+    async function uploadFileToDrive(mediaItem, targetDriveFolderId) {
+      const metadata = {
+        name: mediaItem.fileName,
+        parents: [targetDriveFolderId]
+      };
+
+      const fileBlob = recordToBlob(mediaItem);
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', fileBlob);
+
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${state.accessToken}`
+        },
+        body: form
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error('Error subiendo archivo: ' + errText);
+      }
+      return res.json();
+    }
+
+    async function syncPendingMedia() {
+      if (state.isSyncing || state.mode !== 'drive') return;
+      if (!navigator.onLine) {
+        showToast('Seguís sin señal. Cuando vuelva internet se sube solo.', 'warning');
+        return;
+      }
+      if (!state.accessToken) {
+        showToast('Tocá el engranaje arriba y conectá tu sesión de Google Drive para subir pendientes.', 'warning');
+        return;
+      }
+
+      const allMedia = await dbGetAll('media');
+      const pendingItems = allMedia.filter(m => m.status === 'pending');
+      if (pendingItems.length === 0) {
+        await updatePendingBanner();
+        return;
+      }
+
+      state.isSyncing = true;
+      const syncBtn = document.getElementById('btn-sync-now');
+      syncBtn.textContent = 'Subiendo...';
+      syncBtn.disabled = true;
+
+      let uploadedCount = 0;
+
+      try {
+        await ensureDriveRootFolder();
+        const folders = await dbGetAll('folders');
+
+        for (const item of pendingItems) {
+          let folder = folders.find(f => f.id === item.folderId);
+          if (!folder) {
+            folder = { id: item.folderId, name: item.folderName, driveId: null };
+          }
+          if (!folder.driveId) {
+            folder.driveId = await ensureDriveSubfolder(folder.name);
+            await dbPut('folders', folder);
+          }
+
+          const driveRes = await uploadFileToDrive(item, folder.driveId);
+          item.status = 'uploaded';
+          item.driveFileId = driveRes.id;
+          await dbPut('media', item);
+          uploadedCount++;
+        }
+
+        if (uploadedCount > 0) {
+          showToast(`¡Listo! Se subieron ${uploadedCount} ${uploadedCount === 1 ? 'archivo' : 'archivos'} a Drive`, 'success');
+        }
+      } catch (err) {
+        showToast('Se interrumpió la subida. Quedan pendientes para reintentar.', 'error');
+      } finally {
+        state.isSyncing = false;
+        syncBtn.textContent = 'Subir ahora';
+        syncBtn.disabled = false;
+        await updatePendingBanner();
+        if (state.activeFolder) await renderFolderMediaList();
+        await renderFoldersGrid();
+      }
+    }
+
+    async function updatePendingBanner() {
+      const allMedia = await dbGetAll('media');
+      const pendingCount = allMedia.filter(m => m.status === 'pending').length;
+      const banner = document.getElementById('pending-banner');
+      const text = document.getElementById('pending-banner-text');
+
+      if (pendingCount > 0 && state.mode === 'drive') {
+        banner.classList.remove('hidden');
+        text.textContent = pendingCount === 1
+          ? '1 archivo pendiente de subir a Drive'
+          : `${pendingCount} archivos pendientes de subir a Drive`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    async function startLocalTestMode() {
+      state.mode = 'local';
+      localStorage.setItem('fa2027_mode', 'local');
+
+      const existingFolders = await dbGetAll('folders');
+      if (existingFolders.length === 0) {
+        for (const name of ['Viajes', 'Familiares', 'Flores']) {
+          await dbPut('folders', {
+            id: 'fld_local_' + name.toLowerCase() + '_' + Date.now() + Math.random().toString(36).slice(2, 5),
+            name,
+            driveId: null
+          });
+        }
+      }
+
+      await loadFoldersAndOpenHome();
+    }
+
+    async function loadFoldersAndOpenHome() {
+      state.folders = await dbGetAll('folders');
+      state.folders.sort((a, b) => a.name.localeCompare(b.name));
+
+      const statusText = document.getElementById('header-status-text');
+      const modePill = document.getElementById('mode-pill');
+
+      if (state.mode === 'drive') {
+        statusText.textContent = 'Drive: ' + ROOT_FOLDER_NAME;
+        modePill.textContent = 'Google Drive · ' + USER_EMAIL_HINT;
+      } else {
+        statusText.textContent = 'Modo Prueba Local (en celular)';
+        modePill.textContent = 'Modo Prueba Local';
+      }
+
+      const savedFolderId = sessionStorage.getItem('fa2027_active_folder_id');
+      if (savedFolderId) {
+        const restored = state.folders.find(f => f.id === savedFolderId);
+        if (restored) {
+          await openFolderDetail(restored);
+          await updatePendingBanner();
+          return;
+        }
+      }
+
+      switchView('view-folders');
+      await renderFoldersGrid();
+      await updatePendingBanner();
+    }
+
+    function switchView(viewId) {
+      ['view-setup', 'view-folders', 'view-folder-detail'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function renderFoldersGrid() {
+      const grid = document.getElementById('folders-grid');
+      const allMedia = await dbGetAll('media');
+      grid.innerHTML = '';
+
+      for (const folder of state.folders) {
+        const folderMedia = allMedia.filter(m => m.folderId === folder.id);
+        const pendingCount = folderMedia.filter(m => m.status === 'pending').length;
+        const totalCount = folderMedia.length;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tap-btn bg-white rounded-3xl p-4 shadow-sm border border-slate-200 hover:border-[#146c43] text-left flex items-center justify-between gap-3';
+        card.onclick = () => openFolderDetail(folder);
+
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(folder.name)}</h3>
+              <p class="text-xs text-slate-500 font-medium mt-0.5">
+                ${totalCount} ${totalCount === 1 ? 'archivo' : 'archivos'}
+                ${pendingCount > 0 ? `<span class="ml-1.5 inline-block px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${pendingCount} pendiente${pendingCount > 1 ? 's' : ''}</span>` : ''}
+              </p>
+            </div>
+          </div>
+
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-[#146c43] flex items-center justify-center shrink-0 border border-emerald-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    async function createNewFolder() {
+      const input = document.getElementById('input-new-folder-name');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('Escribí un nombre para la carpeta.', 'warning');
+        return;
+      }
+
+      if (state.folders.some(f => f.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Ya existe una carpeta con ese nombre.', 'warning');
+        return;
+      }
+
+      let driveId = null;
+      if (state.mode === 'drive' && navigator.onLine && state.accessToken) {
+        try {
+          driveId = await ensureDriveSubfolder(name);
+        } catch (err) {}
+      }
+
+      await dbPut('folders', {
+        id: 'fld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        driveId
+      });
+
+      input.value = '';
+      document.getElementById('modal-new-folder').classList.add('hidden');
+      state.folders = await dbGetAll('folders');
+      state.folders.sort((a, b) => a.name.localeCompare(b.name));
+      await renderFoldersGrid();
+      showToast(`Carpeta "${name}" creada`, 'success');
+    }
+
+    async function openFolderDetail(folder) {
+      state.activeFolder = folder;
+      sessionStorage.setItem('fa2027_active_folder_id', folder.id);
+      document.getElementById('active-folder-title').textContent = folder.name;
+      switchView('view-folder-detail');
+      await renderFolderMediaList();
+    }
+
+    async function renderFolderMediaList() {
+      if (!state.activeFolder) return;
+      const listEl = document.getElementById('media-list');
+      const countEl = document.getElementById('folder-items-count');
+
+      const allMedia = await dbGetAll('media');
+      const items = allMedia
+        .filter(m => m.folderId === state.activeFolder.id)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      countEl.textContent = items.length;
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-2 bg-white rounded-3xl p-6 text-center border border-dashed border-slate-300 space-y-1">
+            <p class="text-sm font-bold text-slate-700">Esta carpeta está vacía</p>
+            <p class="text-xs text-slate-500">Tocá "Sacar Foto" o "Grabar Video" arriba para guardar aquí adentro.</p>
+          </div>
+        `;
+        return;
+      }
+
+      for (const item of items) {
+        const blob = recordToBlob(item);
+        const objectUrl = URL.createObjectURL(blob);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'tap-btn bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 flex flex-col text-left';
+        card.onclick = () => openMediaPreviewModal(item, objectUrl);
+
+        let badgeHtml = '';
+        if (item.status === 'uploaded') {
+          badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">✓ Guardada en Drive</span>`;
+        } else if (item.status === 'pending') {
+          badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">⏳ Pendiente (sin señal)</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-[#0f5132] bg-emerald-50 px-2 py-0.5 rounded-full">Guardada en Prueba Local</span>`;
+        }
+
+        const previewHtml = item.isVideo
+          ? `<div class="relative aspect-square bg-slate-900 flex items-center justify-center">
+               <video src="${objectUrl}" class="w-full h-full object-cover" muted playsinline></video>
+               <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold uppercase">Video</span>
+             </div>`
+          : `<div class="relative aspect-square bg-slate-100">
+               <img src="${objectUrl}" alt="${escapeHtml(item.fileName)}" class="w-full h-full object-cover" loading="lazy" />
+             </div>`;
+
+        card.innerHTML = `
+          ${previewHtml}
+          <div class="p-2.5 space-y-1 w-full">
+            <div>${badgeHtml}</div>
+            <p class="text-[11px] font-semibold text-slate-700 truncate">${escapeHtml(item.fileName)}</p>
+          </div>
+        `;
+        listEl.appendChild(card);
+      }
+    }
+
+    function openMediaPreviewModal(item, objectUrl) {
+      state.previewItemId = item.id;
+      const modal = document.getElementById('modal-media-preview');
+      const container = document.getElementById('preview-media-container');
+      const nameEl = document.getElementById('preview-file-name');
+      const statusEl = document.getElementById('preview-file-status');
+
+      nameEl.textContent = item.fileName;
+      statusEl.textContent = item.status === 'uploaded'
+        ? 'Guardada en Google Drive'
+        : (item.status === 'pending' ? 'Pendiente de subir (sin señal)' : 'Guardada en Prueba Local');
+
+      if (item.isVideo) {
+        container.innerHTML = `<video src="${objectUrl}" controls autoplay playsinline class="max-h-full max-w-full rounded-2xl"></video>`;
+      } else {
+        container.innerHTML = `<img src="${objectUrl}" alt="${escapeHtml(item.fileName)}" class="max-h-full max-w-full rounded-2xl object-contain" />`;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    async function deletePreviewedItem() {
+      if (!state.previewItemId) return;
+      await dbDelete('media', state.previewItemId);
+      state.previewItemId = null;
+      document.getElementById('modal-media-preview').classList.add('hidden');
+      document.getElementById('preview-media-container').innerHTML = '';
+      await renderFolderMediaList();
+      await updatePendingBanner();
+      showToast('Archivo eliminado', 'info');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      injectDynamicPWAManifest();
+      updateNetworkBadge();
+
+      try {
+        await initIndexedDB();
+      } catch (e) {
+        showToast('Error iniciando almacenamiento local.', 'error');
+      }
+
+      if (state.clientId) {
+        document.getElementById('input-client-id').value = state.clientId;
+      }
+
+      const savedMode = localStorage.getItem('fa2027_mode');
+      if (savedMode === 'local') {
+        await startLocalTestMode();
+      } else if (savedMode === 'drive') {
+        state.mode = 'drive';
+        await loadFoldersAndOpenHome();
+      }
+
+      window.addEventListener('online', async () => {
+        updateNetworkBadge();
+        showToast('¡Volvió la señal! Revisando pendientes...', 'info');
+        await syncPendingMedia();
+      });
+
+      window.addEventListener('offline', () => {
+        updateNetworkBadge();
+        showToast('Sin internet: las fotos se guardan en el celular hasta tener señal.', 'warning');
+      });
+
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        sessionStorage.removeItem('fa2027_active_folder_id');
+        switchView('view-setup');
+      });
+      document.getElementById('btn-start-local-mode').addEventListener('click', startLocalTestMode);
+      document.getElementById('btn-connect-google').addEventListener('click', connectGoogleDrive);
+      document.getElementById('btn-sync-now').addEventListener('click', syncPendingMedia);
+
+      document.getElementById('btn-new-folder-modal').addEventListener('click', () => {
+        document.getElementById('modal-new-folder').classList.remove('hidden');
+        setTimeout(() => document.getElementById('input-new-folder-name').focus(), 100);
+      });
+      document.getElementById('btn-close-folder-modal').addEventListener('click', () => {
+        document.getElementById('modal-new-folder').classList.add('hidden');
+      });
+      document.getElementById('btn-cancel-folder-modal').addEventListener('click', () => {
+        document.getElementById('modal-new-folder').classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-create-folder').addEventListener('click', createNewFolder);
+
+      document.getElementById('btn-show-pwa-guide').addEventListener('click', () => {
+        document.getElementById('modal-pwa-guide').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-pwa-modal').addEventListener('click', () => {
+        document.getElementById('modal-pwa-guide').classList.add('hidden');
+      });
+      document.getElementById('btn-ok-pwa-modal').addEventListener('click', () => {
+        document.getElementById('modal-pwa-guide').classList.add('hidden');
+      });
+
+      document.getElementById('btn-back-folders').addEventListener('click', async () => {
+        state.activeFolder = null;
+        sessionStorage.removeItem('fa2027_active_folder_id');
+        switchView('view-folders');
+        await renderFoldersGrid();
+      });
+
+      document.getElementById('input-native-camera-photo').addEventListener('change', async (e) => {
+        await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('input-native-camera-video').addEventListener('change', async (e) => {
+        await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('input-gallery-pick').addEventListener('change', async (e) => {
+        await handleIncomingFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-close-preview').addEventListener('click', () => {
+        document.getElementById('modal-media-preview').classList.add('hidden');
+        document.getElementById('preview-media-container').innerHTML = '';
+      });
+      document.getElementById('btn-delete-preview-item').addEventListener('click', deletePreviewedItem);
+
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-box').classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-full-html').addEventListener('click', () => {
+        const cloned = document.documentElement.cloneNode(true);
+        cloned.querySelectorAll('script[data-bard-client-injected]').forEach(el => el.remove());
+        const fullHtml = '<!DOCTYPE html>\n' + cloned.outerHTML;
+        const tempArea = document.createElement('textarea');
+        tempArea.value = fullHtml;
+        tempArea.style.position = 'fixed';
+        tempArea.style.opacity = '0';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('¡Código limpio copiado!', 'success');
+        } catch (err) {
+          showToast('Usá el botón de copiar del editor.', 'warning');
+        }
+        document.body.removeChild(tempArea);
+      });
+    });
+  </script>
+
+</body></html>
